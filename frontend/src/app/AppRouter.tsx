@@ -17,6 +17,7 @@ import { AdminAnalyticsPage } from '../pages/AdminAnalyticsPage';
 import { AdminAppointmentManagementPage } from '../pages/AdminAppointmentManagementPage';
 import { PatientBookingPage } from '../pages/PatientBookingPage';
 import { SupportPage } from '../pages/SupportPage';
+import { DoctorDirectoryPage } from '../pages/DoctorDirectoryPage';
 
 export function AppRouter() {
   return (
@@ -38,6 +39,14 @@ export function AppRouter() {
           element={
             <ProtectedRoute allowed={['PATIENT']}>
               <PatientBookingPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="patient/doctors"
+          element={
+            <ProtectedRoute allowed={['PATIENT']}>
+              <DoctorDirectoryPage />
             </ProtectedRoute>
           }
         />

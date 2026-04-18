@@ -109,12 +109,6 @@ export function LoginPage() {
                   </div>
                 )}
 
-                {/* Demo Credentials Info */}
-                <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-700 dark:border-blue-900/40 dark:bg-blue-950/20 dark:text-blue-300">
-                  Demo credentials:<br />
-                  <strong>Email:</strong> admin@mediqueue.com<br />
-                  <strong>Password:</strong> Admin@123
-                </div>
 
                 {/* Submit Button */}
                 <Button type="submit" className="w-full gap-2" disabled={isLoading}>

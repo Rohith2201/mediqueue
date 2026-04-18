@@ -17,6 +17,7 @@ import { cn } from '../lib/utils';
 const navItems = [
   { to: '/dashboard/patient', label: 'Patient Dashboard', roles: ['PATIENT'] },
   { to: '/dashboard/patient/booking', label: 'Book Appointment', roles: ['PATIENT'], icon: 'Calendar' },
+  { to: '/dashboard/patient/doctors', label: 'Find Doctors', roles: ['PATIENT'], icon: 'Search' },
   { to: '/dashboard/doctor', label: 'Doctor Dashboard', roles: ['DOCTOR'] },
   { to: '/dashboard/doctor/appointments', label: 'Daily Appointments', roles: ['DOCTOR'], icon: 'Calendar' },
   { to: '/dashboard/doctor/availability', label: 'Availability', roles: ['DOCTOR'], icon: 'Clock' },
