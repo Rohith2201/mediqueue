@@ -50,4 +50,10 @@ public class AppointmentController {
                                     @RequestParam AppointmentStatus status) {
         return appointmentService.updateStatus(appointmentId, status);
     }
+
+    @DeleteMapping("/{appointmentId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public void deleteAppointment(@PathVariable Long appointmentId) {
+        appointmentService.deleteAppointment(appointmentId);
+    }
 }

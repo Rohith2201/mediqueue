@@ -25,6 +25,7 @@ const navItems = [
   { to: '/dashboard/admin', label: 'Admin Dashboard', roles: ['ADMIN'] },
   { to: '/dashboard/admin/approvals', label: 'Doctor Approvals', roles: ['ADMIN'], icon: 'CheckCircle' },
   { to: '/dashboard/admin/doctors', label: 'Manage Doctors', roles: ['ADMIN'], icon: 'Users' },
+  { to: '/dashboard/admin/appointments', label: 'Manage Appointments', roles: ['ADMIN'], icon: 'Calendar' },
   { to: '/dashboard/admin/analytics', label: 'Analytics', roles: ['ADMIN'], icon: 'BarChart3' },
   { to: '/dashboard/support', label: 'Support', roles: ['PATIENT', 'DOCTOR', 'ADMIN'], icon: 'HelpCircle' },
 ];

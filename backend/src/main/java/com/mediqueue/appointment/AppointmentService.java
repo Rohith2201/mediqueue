@@ -135,4 +135,16 @@ public class AppointmentService {
     public List<Appointment> getAllAppointments() {
         return appointmentRepository.findAll();
     }
+
+    @Transactional
+    public void deleteAppointment(Long appointmentId) {
+        Appointment appointment = appointmentRepository.findById(appointmentId)
+                .orElseThrow(() -> new EntityNotFoundException("Appointment not found"));
+        
+        // Publish cancellation event before deleting
+        eventPublisher.publishEvent(new AppointmentEvent.AppointmentCancelledEvent(this, appointment, "Appointment deleted by admin"));
+        
+        appointmentRepository.deleteById(appointmentId);
+        queueService.buildAndCacheSnapshot(appointment.getDoctor().getId(), appointment.getAppointmentDate());
+    }
 }

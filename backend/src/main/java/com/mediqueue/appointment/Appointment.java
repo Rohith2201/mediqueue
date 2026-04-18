@@ -2,6 +2,7 @@ package com.mediqueue.appointment;
 
 import com.mediqueue.auth.User;
 import com.mediqueue.doctor.Doctor;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -40,4 +41,10 @@ public class Appointment {
 
     @Column(nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
+
+    @Transient
+    @JsonProperty("patientName")
+    public String getPatientName() {
+        return patient != null ? patient.getFullName() : null;
+    }
 }

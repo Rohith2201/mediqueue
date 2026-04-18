@@ -14,6 +14,7 @@ import { AdminDashboard } from '../pages/AdminDashboard';
 import { DoctorApprovalPage } from '../pages/DoctorApprovalPage';
 import { DoctorManagementPage } from '../pages/DoctorManagementPage';
 import { AdminAnalyticsPage } from '../pages/AdminAnalyticsPage';
+import { AdminAppointmentManagementPage } from '../pages/AdminAppointmentManagementPage';
 import { PatientBookingPage } from '../pages/PatientBookingPage';
 import { SupportPage } from '../pages/SupportPage';
 
@@ -109,6 +110,14 @@ export function AppRouter() {
           element={
             <ProtectedRoute allowed={['ADMIN']}>
               <AdminAnalyticsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="admin/appointments"
+          element={
+            <ProtectedRoute allowed={['ADMIN']}>
+              <AdminAppointmentManagementPage />
             </ProtectedRoute>
           }
         />
