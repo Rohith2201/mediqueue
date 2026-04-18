@@ -1,0 +1,18 @@
+# Root
+.DS_Store
+*.log
+
+# Env files
+.env
+**/.env
+
+# Node
+frontend/node_modules
+frontend/dist
+
+# Java
+backend/target
+
+# IDE
+.vscode/*
+!.vscode/settings.json
