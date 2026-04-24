@@ -11,9 +11,9 @@ MediQueue is a production-ready full-stack platform for clinics and hospitals to
 
 ## Stack
 
-- **Backend**: Java 21, Spring Boot 3, Spring Security (JWT), PostgreSQL, Redis, WebSocket (STOMP), Flyway, Swagger/OpenAPI
-- **Frontend**: React + TypeScript + Vite + Tailwind CSS + React Query + Recharts
-- **DevOps**: Docker, Docker Compose, Nginx reverse proxy, GitHub Actions CI/CD
+- **Backend** : Java 21, Spring Boot 3, Spring Security (JWT), PostgreSQL, Redis, WebSocket (STOMP), Flyway, Swagger/OpenAPI
+- **Frontend** : React + TypeScript + Vite + Tailwind CSS + React Query + Recharts
+- **DevOps** : Docker, Docker Compose, Nginx reverse proxy, GitHub Actions CI/CD
 
 ## 🎯 Key Features
 
