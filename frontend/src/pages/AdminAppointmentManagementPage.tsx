@@ -18,11 +18,6 @@ const STATUS_COLORS: Record<string, string> = {
 const STATUSES = ['ALL', 'BOOKED', 'IN_PROGRESS', 'COMPLETED', 'NO_SHOW', 'CANCELLED'];
 const ITEMS_PER_PAGE = 10;
 
-interface EditingAppointment {
-  id: number;
-  status: string;
-}
-
 export function AdminAppointmentManagementPage() {
   const queryClient = useQueryClient();
   const [currentPage, setCurrentPage] = useState(1);

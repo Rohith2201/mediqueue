@@ -2,9 +2,9 @@ spring:
   application:
     name: mediqueue-backend
   datasource:
-    url: jdbc:postgresql://ep-mute-paper-aor2gbvl-pooler.c-2.ap-southeast-1.aws.neon.tech/neondb?sslmode=require
-    username: neondb_owner
-    password: npg_cpbJOxR1C7jL
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
   jpa:
     hibernate:
       ddl-auto: update
@@ -21,8 +21,8 @@ spring:
   mail:
     host: ${MAIL_HOST:smtp.zoho.in}
     port: ${MAIL_PORT:587}
-    username: no-reply@code365.tech
-    password: qAMvMCTts4Gj
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
     properties:
       mail:
         smtp:

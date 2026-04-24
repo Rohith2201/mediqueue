@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Edit3, Save, X, CheckCircle2, AlertCircle, Stethoscope, Mail, Clock, Users } from 'lucide-react';
+import { Edit3, Save, X, CheckCircle2, AlertCircle, Stethoscope, Clock, Users } from 'lucide-react';
 import { api } from '../lib/api';
 import type { Doctor } from '../types';
 import { Badge } from '../components/ui/badge';
@@ -24,16 +24,19 @@ export function DoctorProfilePage() {
   const { data: doctor, isLoading, isError, error } = useQuery({
     queryKey: ['doctor-me'],
     queryFn: async () => (await api.get<Doctor>('/api/doctors/me')).data,
-    onSuccess: (data) => {
-      setFormData({
-        name: data.name,
-        specialty: data.specialty,
-        workingHours: data.workingHours,
-        averageConsultationMinutes: data.averageConsultationMinutes,
-        delayMinutes: data.delayMinutes,
-      });
-    },
   });
+
+  useEffect(() => {
+    if (doctor) {
+      setFormData({
+        name: doctor.name,
+        specialty: doctor.specialty,
+        workingHours: doctor.workingHours,
+        averageConsultationMinutes: doctor.averageConsultationMinutes,
+        delayMinutes: doctor.delayMinutes,
+      });
+    }
+  }, [doctor]);
 
   const updateProfile = useMutation({
     mutationFn: async (data: Partial<Doctor>) => {

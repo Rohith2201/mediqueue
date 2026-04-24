@@ -6,7 +6,6 @@ import { applyTheme, readTheme, saveTheme, type ThemeMode } from '../lib/theme';
 import { api } from '../lib/api';
 import type { Doctor } from '../types';
 import { Button } from './ui/button';
-import { Badge } from './ui/badge';
 import { Card, CardContent } from './ui/card';
 import { Separator } from './ui/separator';
 import { Switch } from './ui/switch';

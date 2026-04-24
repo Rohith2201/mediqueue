@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card'
 import { Badge } from '../components/ui/badge';
 import { Separator } from '../components/ui/separator';
 import { MetricCard } from '../components/ui/DashboardPrimitives';
-import { AlertCircle, Plus, Send, CheckCircle2, Clock, X } from 'lucide-react';
+import { AlertCircle, Plus, Send, CheckCircle2, X } from 'lucide-react';
 
 interface SupportTicket {
   id: number;

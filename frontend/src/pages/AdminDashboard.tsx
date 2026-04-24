@@ -6,7 +6,6 @@ import type { Appointment, Doctor } from '../types';
 import { MetricCard } from '../components/ui/DashboardPrimitives';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Badge } from '../components/ui/badge';
-import { TrendingUp, Users, CheckCircle2, HelpCircle } from 'lucide-react';
 
 interface AnalyticsSummary {
   date: string;

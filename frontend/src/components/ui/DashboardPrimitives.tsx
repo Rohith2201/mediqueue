@@ -15,7 +15,7 @@ interface MetricCardProps {
   label: string;
   value: ReactNode;
   hint?: string;
-  tone?: 'teal' | 'orange' | 'slate';
+  tone?: 'teal' | 'orange' | 'slate' | 'emerald' | 'blue' | 'purple' | 'red';
 }
 
 interface StatusPillProps {
@@ -25,6 +25,9 @@ interface StatusPillProps {
 
 const toneClassMap = {
   teal: 'text-teal-700 bg-teal-50 border-teal-200 dark:text-cyan-200 dark:bg-cyan-900/30 dark:border-cyan-800/70',
+  emerald: 'text-emerald-700 bg-emerald-50 border-emerald-200 dark:text-emerald-200 dark:bg-emerald-900/30 dark:border-emerald-800/70',
+  blue: 'text-blue-700 bg-blue-50 border-blue-200 dark:text-blue-200 dark:bg-blue-900/30 dark:border-blue-800/70',
+  purple: 'text-purple-700 bg-purple-50 border-purple-200 dark:text-purple-200 dark:bg-purple-900/30 dark:border-purple-800/70',
   orange: 'text-orange-700 bg-orange-50 border-orange-200 dark:text-amber-200 dark:bg-amber-900/30 dark:border-amber-800/70',
   slate: 'text-slate-700 bg-slate-100 border-slate-200 dark:text-slate-200 dark:bg-slate-800/70 dark:border-slate-700',
   red: 'text-red-700 bg-red-50 border-red-200 dark:text-red-200 dark:bg-red-900/25 dark:border-red-800/70',

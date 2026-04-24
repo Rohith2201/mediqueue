@@ -3,17 +3,9 @@ import { useQuery } from '@tanstack/react-query';
 import { Users, AlertCircle, Zap, TrendingUp, Clock } from 'lucide-react';
 import { api } from '../lib/api';
 import type { Doctor, QueueSnapshot } from '../types';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Badge } from '../components/ui/badge';
 import { Progress } from '../components/ui/progress';
-
-interface QueueItem {
-  appointmentId: number;
-  patientName: string;
-  position: number;
-  estimatedWaitTime: number;
-  status: string;
-}
 
 export function DoctorLiveQueuePage() {
   const today = useMemo(() => new Date().toISOString().split('T')[0] ?? '', []);
@@ -41,10 +33,10 @@ export function DoctorLiveQueuePage() {
     });
   };
 
-  const queueItems = (queue.data?.items ?? []) as unknown as QueueItem[];
+  const queueItems = queue.data?.items ?? [];
   const totalInQueue = queueItems.length;
-  const averageWaitTime = queue.data?.averageWaitingMinutes ?? 0;
-  const totalServed = (queue.data?.items ?? []).filter((item: any) => item.status === 'COMPLETED').length;
+  const averageWaitTime = queue.data?.averageConsultationMinutes ?? 0;
+  const totalServed = (queue.data?.items ?? []).filter((item) => item.status === 'COMPLETED').length;
 
   const getPositionColor = (position: number) => {
     if (position === 1) return 'bg-green-50 dark:bg-green-950/20 border-green-200 dark:border-green-800/50';
@@ -64,7 +56,7 @@ export function DoctorLiveQueuePage() {
   };
 
   const getLongWaitCount = () => {
-    return queueItems.filter((item) => item.estimatedWaitTime > 30).length;
+    return queueItems.filter((item) => item.estimatedWaitMinutes > 30).length;
   };
 
   return (
@@ -182,17 +174,17 @@ export function DoctorLiveQueuePage() {
             </div>
           ) : (
             <div className="space-y-3">
-              {queueItems.map((item, index) => (
+              {queueItems.map((item) => (
                 <div
                   key={item.appointmentId}
-                  className={`border rounded-lg p-4 space-y-3 ${getPositionColor(item.position)}`}
+                  className={`border rounded-lg p-4 space-y-3 ${getPositionColor(item.queuePosition)}`}
                 >
                   <div className="flex items-start justify-between">
                     <div className="flex items-start gap-4 flex-1">
                       {/* Position Badge */}
                       <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-white dark:bg-slate-800 shadow-sm">
                         <span className="text-xl font-bold text-slate-900 dark:text-slate-100">
-                          {item.position}
+                          {item.queuePosition}
                         </span>
                       </div>
 
@@ -202,13 +194,13 @@ export function DoctorLiveQueuePage() {
                           <p className="font-semibold text-slate-900 dark:text-slate-100">
                             {item.patientName}
                           </p>
-                          <Badge className={getPositionBadge(item.position)}>
-                            Position #{item.position}
+                          <Badge className={getPositionBadge(item.queuePosition)}>
+                            Position #{item.queuePosition}
                           </Badge>
                         </div>
                         <div className="mt-2 space-y-1">
                           <p className="text-sm text-slate-700 dark:text-slate-300">
-                            Estimated wait: <span className="font-semibold">{item.estimatedWaitTime} min</span>
+                            Estimated wait: <span className="font-semibold">{item.estimatedWaitMinutes} min</span>
                           </p>
                           <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
                             <Zap className="h-3 w-3" />
@@ -220,30 +212,30 @@ export function DoctorLiveQueuePage() {
 
                     {/* Visual Indicator */}
                     <div className="text-right pt-1">
-                      {item.position === 1 && (
+                      {item.queuePosition === 1 && (
                         <div className="flex items-center gap-1 px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-full text-xs font-semibold">
                           <Zap className="h-3 w-3" />
                           NEXT
                         </div>
                       )}
-                      {item.position > 5 && (
+                      {item.queuePosition > 5 && (
                         <div className="text-xs font-medium text-slate-600 dark:text-slate-400">
-                          {item.position - 1} ahead
+                          {item.queuePosition - 1} ahead
                         </div>
                       )}
                     </div>
                   </div>
 
                   {/* Progress Bar */}
-                  {item.position <= 3 && (
+                  {item.queuePosition <= 3 && (
                     <div className="pt-2 border-t border-current border-opacity-10">
                       <div className="flex items-center justify-between text-xs mb-1">
                         <span className="text-slate-600 dark:text-slate-400">Wait Progress</span>
                         <span className="font-semibold text-slate-900 dark:text-slate-100">
-                          {Math.min(100, Math.round((item.estimatedWaitTime / 60) * 100))}%
+                          {Math.min(100, Math.round((item.estimatedWaitMinutes / 60) * 100))}%
                         </span>
                       </div>
-                      <Progress value={Math.min(100, Math.round((item.estimatedWaitTime / 60) * 100))} className="h-2" />
+                      <Progress value={Math.min(100, Math.round((item.estimatedWaitMinutes / 60) * 100))} className="h-2" />
                     </div>
                   )}
                 </div>
@@ -266,14 +258,14 @@ export function DoctorLiveQueuePage() {
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-sm text-slate-700 dark:text-slate-300">Position 1-3 (High Priority)</span>
                   <span className="font-bold text-slate-900 dark:text-slate-100">
-                    {queueItems.filter((i) => i.position <= 3).length}
+                    {queueItems.filter((i) => i.queuePosition <= 3).length}
                   </span>
                 </div>
                 <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2">
                   <div
                     className="bg-green-600 h-2 rounded-full"
                     style={{
-                      width: `${Math.min(100, (queueItems.filter((i) => i.position <= 3).length / totalInQueue) * 100)}%`,
+                      width: `${Math.min(100, (queueItems.filter((i) => i.queuePosition <= 3).length / totalInQueue) * 100)}%`,
                     }}
                   />
                 </div>
@@ -282,14 +274,14 @@ export function DoctorLiveQueuePage() {
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-sm text-slate-700 dark:text-slate-300">Position 4-6 (Medium)</span>
                   <span className="font-bold text-slate-900 dark:text-slate-100">
-                    {queueItems.filter((i) => i.position > 3 && i.position <= 6).length}
+                    {queueItems.filter((i) => i.queuePosition > 3 && i.queuePosition <= 6).length}
                   </span>
                 </div>
                 <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2">
                   <div
                     className="bg-blue-600 h-2 rounded-full"
                     style={{
-                      width: `${Math.min(100, (queueItems.filter((i) => i.position > 3 && i.position <= 6).length / totalInQueue) * 100)}%`,
+                      width: `${Math.min(100, (queueItems.filter((i) => i.queuePosition > 3 && i.queuePosition <= 6).length / totalInQueue) * 100)}%`,
                     }}
                   />
                 </div>
@@ -298,14 +290,14 @@ export function DoctorLiveQueuePage() {
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-sm text-slate-700 dark:text-slate-300">Position 7+ (Lower Priority)</span>
                   <span className="font-bold text-slate-900 dark:text-slate-100">
-                    {queueItems.filter((i) => i.position > 6).length}
+                    {queueItems.filter((i) => i.queuePosition > 6).length}
                   </span>
                 </div>
                 <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2">
                   <div
                     className="bg-amber-600 h-2 rounded-full"
                     style={{
-                      width: `${Math.min(100, (queueItems.filter((i) => i.position > 6).length / totalInQueue) * 100)}%`,
+                      width: `${Math.min(100, (queueItems.filter((i) => i.queuePosition > 6).length / totalInQueue) * 100)}%`,
                     }}
                   />
                 </div>
@@ -322,7 +314,7 @@ export function DoctorLiveQueuePage() {
               <div className="bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800/50 rounded-lg p-3">
                 <p className="text-xs font-medium text-blue-700 dark:text-blue-300 mb-1">Shortest Wait</p>
                 <p className="text-lg font-bold text-blue-900 dark:text-blue-100">
-                  {queueItems.length > 0 ? Math.min(...queueItems.map((i) => i.estimatedWaitTime)) : 0} min
+                  {queueItems.length > 0 ? Math.min(...queueItems.map((i) => i.estimatedWaitMinutes)) : 0} min
                 </p>
               </div>
               <div className="bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/50 rounded-lg p-3">
@@ -332,7 +324,7 @@ export function DoctorLiveQueuePage() {
               <div className="bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-800/50 rounded-lg p-3">
                 <p className="text-xs font-medium text-red-700 dark:text-red-300 mb-1">Longest Wait</p>
                 <p className="text-lg font-bold text-red-900 dark:text-red-100">
-                  {queueItems.length > 0 ? Math.max(...queueItems.map((i) => i.estimatedWaitTime)) : 0} min
+                  {queueItems.length > 0 ? Math.max(...queueItems.map((i) => i.estimatedWaitMinutes)) : 0} min
                 </p>
               </div>
             </CardContent>
