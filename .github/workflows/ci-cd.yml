@@ -33,7 +33,7 @@ jobs:
       - name: Build frontend
         working-directory: frontend
         run: |
-          npm ci
+          npm install --include=optional
           npm run build
 
   dockerize:
