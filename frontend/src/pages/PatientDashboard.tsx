@@ -3,27 +3,25 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../lib/api';
 import { QueueCard } from '../components/QueueCard';
 import { useQueueLive } from '../hooks/useQueueLive';
-import type { Appointment, AvailabilitySlot, Doctor, QueueSnapshot } from '../types';
+import type { Appointment, Doctor, QueueSnapshot } from '../types';
 import { DashboardCard, MetricCard, SectionHeader, StatusPill } from '../components/ui/DashboardPrimitives';
 
-function buildTimeSlots(ranges: AvailabilitySlot[], intervalMinutes: number): string[] {
-  const allSlots: string[] = [];
+interface HoldResponse {
+  doctorId: number;
+  appointmentDate: string;
+  timeSlot: string;
+  expiresAt: string;
+}
 
-  for (const range of ranges) {
-    const [startHour, startMinute] = range.startTime.split(':').map(Number);
-    const [endHour, endMinute] = range.endTime.split(':').map(Number);
+interface RebookOption {
+  appointmentDate: string;
+  timeSlot: string;
+}
 
-    const startTotal = (startHour * 60) + startMinute;
-    const endTotal = (endHour * 60) + endMinute;
-
-    for (let t = startTotal; t < endTotal; t += intervalMinutes) {
-      const hh = String(Math.floor(t / 60)).padStart(2, '0');
-      const mm = String(t % 60).padStart(2, '0');
-      allSlots.push(`${hh}:${mm}:00`);
-    }
-  }
-
-  return Array.from(new Set(allSlots));
+interface RebookOptionsResponse {
+  doctorId: number;
+  doctorName: string;
+  options: RebookOption[];
 }
 
 export function PatientDashboard() {
@@ -32,6 +30,9 @@ export function PatientDashboard() {
   const [selectedDoctorId, setSelectedDoctorId] = useState<number | null>(null);
   const [selectedDate, setSelectedDate] = useState(today);
   const [selectedTime, setSelectedTime] = useState<string>('');
+  const [holdExpiresAt, setHoldExpiresAt] = useState<string | null>(null);
+  const [holdSecondsLeft, setHoldSecondsLeft] = useState<number>(0);
+  const [actionError, setActionError] = useState<string>('');
   const queueQueryKey = ['patient-queue', selectedDoctorId, selectedDate] as const;
 
   const doctors = useQuery({
@@ -50,19 +51,44 @@ export function PatientDashboard() {
     queryFn: async () => (await api.get<Appointment[]>('/api/appointments/history')).data,
   });
 
-  const availability = useQuery({
-    queryKey: ['doctor-availability', selectedDoctorId, selectedDate],
+  const availableTimes = useQuery({
+    queryKey: ['doctor-available-times', selectedDoctorId, selectedDate],
     enabled: Boolean(selectedDoctorId),
     queryFn: async () => (
-      await api.get<AvailabilitySlot[]>(`/api/doctors/${selectedDoctorId}/availability?date=${selectedDate}`)
+      await api.get<string[]>(`/api/doctors/${selectedDoctorId}/available-times?date=${selectedDate}`)
     ).data,
   });
 
-  const selectedDoctor = doctors.data?.find((doctor) => doctor.id === selectedDoctorId);
-  const bookableSlots = useMemo(
-    () => buildTimeSlots(availability.data ?? [], selectedDoctor?.averageConsultationMinutes ?? 15),
-    [availability.data, selectedDoctor?.averageConsultationMinutes],
-  );
+  const bookableSlots = availableTimes.data ?? [];
+
+  useEffect(() => {
+    if (!selectedTime) {
+      return;
+    }
+    const isHeldCurrent = holdExpiresAt && holdSecondsLeft > 0;
+    if (!isHeldCurrent && !bookableSlots.includes(selectedTime)) {
+      setSelectedTime('');
+    }
+  }, [bookableSlots, selectedTime, holdExpiresAt, holdSecondsLeft]);
+
+  useEffect(() => {
+    if (!holdExpiresAt) {
+      setHoldSecondsLeft(0);
+      return;
+    }
+
+    const tick = () => {
+      const seconds = Math.max(0, Math.floor((new Date(holdExpiresAt).getTime() - Date.now()) / 1000));
+      setHoldSecondsLeft(seconds);
+      if (seconds === 0) {
+        setHoldExpiresAt(null);
+      }
+    };
+
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    return () => window.clearInterval(timer);
+  }, [holdExpiresAt]);
 
   const queue = useQuery({
     queryKey: queueQueryKey,
@@ -85,12 +111,72 @@ export function PatientDashboard() {
     }),
     onSuccess: async () => {
       setSelectedTime('');
+      setHoldExpiresAt(null);
+      setActionError('');
       await Promise.all([
         qc.invalidateQueries({ queryKey: ['patient-history'] }),
         qc.invalidateQueries({ queryKey: ['patient-queue'] }),
+        qc.invalidateQueries({ queryKey: ['doctor-available-times', selectedDoctorId, selectedDate] }),
       ]);
     },
+    onError: (error: any) => {
+      setActionError(error?.response?.data?.error ?? 'Booking failed. Please try another slot.');
+    },
   });
+
+  const holdMutation = useMutation({
+    mutationFn: async (slot: string) => (
+      await api.post<HoldResponse>('/api/appointments/holds', {
+        doctorId: selectedDoctorId,
+        appointmentDate: selectedDate,
+        timeSlot: slot,
+      })
+    ).data,
+    onSuccess: (data) => {
+      setSelectedTime(data.timeSlot);
+      setHoldExpiresAt(data.expiresAt);
+      setActionError('');
+    },
+    onError: (error: any) => {
+      setActionError(error?.response?.data?.error ?? 'Could not hold the selected slot.');
+    },
+  });
+
+  const rebookMutation = useMutation({
+    mutationFn: async (appointmentId: number) => (
+      await api.get<RebookOptionsResponse>(`/api/appointments/${appointmentId}/rebook-options`)
+    ).data,
+    onSuccess: async (data) => {
+      const nearest = data.options[0];
+      if (!nearest) {
+        setActionError('No nearby slots found for rebooking.');
+        return;
+      }
+
+      setSelectedDoctorId(data.doctorId);
+      setSelectedDate(nearest.appointmentDate);
+
+      const held = await api.post<HoldResponse>('/api/appointments/holds', {
+        doctorId: data.doctorId,
+        appointmentDate: nearest.appointmentDate,
+        timeSlot: nearest.timeSlot,
+      });
+
+      setSelectedTime(held.data.timeSlot);
+      setHoldExpiresAt(held.data.expiresAt);
+      setActionError('');
+      await qc.invalidateQueries({ queryKey: ['doctor-available-times', data.doctorId, nearest.appointmentDate] });
+    },
+    onError: (error: any) => {
+      setActionError(error?.response?.data?.error ?? 'Unable to prepare one-tap rebooking.');
+    },
+  });
+
+  const holdCountdown = useMemo(() => {
+    const mm = String(Math.floor(holdSecondsLeft / 60)).padStart(2, '0');
+    const ss = String(holdSecondsLeft % 60).padStart(2, '0');
+    return `${mm}:${ss}`;
+  }, [holdSecondsLeft]);
 
   return (
     <div className="space-y-6">
@@ -128,6 +214,8 @@ export function PatientDashboard() {
             onChange={(event) => {
               setSelectedDoctorId(Number(event.target.value));
               setSelectedTime('');
+              setHoldExpiresAt(null);
+              setActionError('');
             }}
           >
             {(doctors.data ?? []).map((doctor) => (
@@ -144,11 +232,13 @@ export function PatientDashboard() {
             onChange={(event) => {
               setSelectedDate(event.target.value);
               setSelectedTime('');
+              setHoldExpiresAt(null);
+              setActionError('');
             }}
           />
 
           <button
-            disabled={!selectedDoctorId || !selectedTime || bookingMutation.isPending}
+            disabled={!selectedDoctorId || !selectedTime || bookingMutation.isPending || holdSecondsLeft <= 0}
             onClick={() => bookingMutation.mutate()}
             className="rounded-xl bg-teal-600 px-4 py-2 font-medium text-white transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
@@ -156,11 +246,20 @@ export function PatientDashboard() {
           </button>
         </div>
 
+        {holdSecondsLeft > 0 && selectedTime && (
+          <p className="mt-3 text-sm text-teal-700 dark:text-teal-400">
+            Slot hold active for {holdCountdown}. Complete booking before timer expires.
+          </p>
+        )}
+
         <div className="mt-4 flex flex-wrap gap-2">
           {bookableSlots.map((slot) => (
             <button
               key={slot}
-              onClick={() => setSelectedTime(slot)}
+              disabled={holdMutation.isPending}
+              onClick={() => {
+                holdMutation.mutate(slot);
+              }}
               className={`rounded-lg border px-3 py-1 text-sm font-medium ${selectedTime === slot
                 ? 'border-teal-700 bg-teal-700 text-white'
                 : 'border-slate-300 bg-white hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:hover:bg-slate-700'}`}
@@ -173,8 +272,8 @@ export function PatientDashboard() {
           )}
         </div>
 
-        {bookingMutation.isError && (
-          <p className="mt-3 text-sm text-red-600">Booking failed. Please try another time slot.</p>
+        {actionError && (
+          <p className="mt-3 text-sm text-red-600">{actionError}</p>
         )}
       </DashboardCard>
 
@@ -188,8 +287,17 @@ export function PatientDashboard() {
         />
         <ul className="mt-3 space-y-2 text-sm">
           {appointments.data?.map((a) => (
-            <li key={a.id} className="rounded-xl bg-slate-50 px-3 py-2 dark:bg-slate-800/80">
-              {a.appointmentDate} • {a.timeSlot} • {a.doctor.name} • {a.status}
+            <li key={a.id} className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 px-3 py-2 dark:bg-slate-800/80">
+              <span>{a.appointmentDate} • {a.timeSlot} • {a.doctor.name} • {a.status}</span>
+              {(a.status === 'CANCELLED' || a.status === 'NO_SHOW') && (
+                <button
+                  onClick={() => rebookMutation.mutate(a.id)}
+                  disabled={rebookMutation.isPending}
+                  className="rounded-lg bg-amber-600 px-3 py-1 text-xs font-semibold text-white hover:bg-amber-700 disabled:opacity-60"
+                >
+                  {rebookMutation.isPending ? 'Preparing...' : 'One-Tap Rebook'}
+                </button>
+              )}
             </li>
           ))}
         </ul>

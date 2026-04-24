@@ -13,6 +13,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 
 @RestController
@@ -116,6 +117,13 @@ public class DoctorController {
     public List<DoctorAvailabilityService.AvailabilitySlotDto> availability(@PathVariable Long doctorId,
                                                                              @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
         return doctorAvailabilityService.getAvailability(doctorId, date);
+    }
+
+    @GetMapping("/{doctorId}/available-times")
+    @PreAuthorize("hasAnyRole('PATIENT','DOCTOR','ADMIN')")
+    public List<LocalTime> availableTimes(@PathVariable Long doctorId,
+                                          @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        return doctorAvailabilityService.getAvailableTimeSlots(doctorId, date);
     }
 
     @PutMapping("/{doctorId}/availability")

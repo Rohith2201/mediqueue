@@ -1,0 +1,37 @@
+Upcoming features
+
+1. Smart Wait-Time Predictor  
+Use historical consultation duration + no-show patterns + current delay to predict more accurate arrival windows for patients.
+
+2. Appointment Slot Hold Timer  
+When a patient picks a slot, temporarily hold it for 2-3 minutes to reduce race-condition booking conflicts.
+
+3. One-Tap Rebooking  
+If an appointment is cancelled/no-show, let patients rebook from a pre-filled flow with same doctor + nearest available slots.
+
+4. Doctor Overrun Auto-Notice  
+If delay exceeds threshold (for example 20 minutes), auto-send SMS/email/push to all affected upcoming patients.
+
+5. Queue Fairness Modes  
+Allow clinics to choose FIFO, severity-priority, or elderly/urgent hybrid queue policies with audit logs.
+
+6. Follow-Up Ticket Linking  
+Auto-create support ticket links from failed booking/payment/notification events so users can report with full context in one click.
+
+7. Role-Based Ticket SLA Dashboard  
+Per-role SLA view: patients see own ticket ETA; admins see breach-risk queue sorted by urgency.
+
+8. Multi-Clinic / Department Routing  
+If you expand, support branch-specific doctor availability, queue, and analytics with a branch selector.
+
+9. Doctor Utilization & Burnout Analytics  
+Track load per doctor (appointments/day, overruns, delays) and suggest schedule balancing.
+
+10. Offline-First Reception Mode  
+Front-desk can continue check-ins during internet outage and sync automatically when back online.
+
+11. Consent + Document Upload Before Visit  
+Patients upload reports/prescriptions before booking confirmation; doctors get a pre-visit packet.
+
+12. Security Hardening Bundle  
+Add audit trail viewer, suspicious login alerts, token/session revocation panel, and fine-grained data-access logs.

@@ -26,9 +26,23 @@ public class AppointmentController {
         return appointmentService.book(request, authentication);
     }
 
+    @PostMapping("/holds")
+    @PreAuthorize("hasRole('PATIENT')")
+    public AppointmentService.SlotHoldDto holdSlot(@RequestBody @Valid AppointmentService.HoldSlotRequest request,
+                                                   Authentication authentication) {
+        return appointmentService.holdSlot(request, authentication);
+    }
+
     @GetMapping("/history")
     public List<Appointment> history(Authentication authentication) {
         return appointmentService.patientHistory(authentication);
+    }
+
+    @GetMapping("/{appointmentId}/rebook-options")
+    @PreAuthorize("hasRole('PATIENT')")
+    public AppointmentService.RebookOptionsDto rebookOptions(@PathVariable Long appointmentId,
+                                                             Authentication authentication) {
+        return appointmentService.getRebookOptions(appointmentId, authentication);
     }
 
     @GetMapping("/all")

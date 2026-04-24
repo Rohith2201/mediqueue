@@ -54,8 +54,9 @@ public class SupportTicketController {
      */
     @GetMapping("/tickets/{ticketId}")
     @PreAuthorize("isAuthenticated()")
-    public ResponseEntity<SupportTicketDTO> getTicket(@PathVariable Long ticketId) {
-        SupportTicketDTO ticket = supportTicketService.getTicketById(ticketId);
+    public ResponseEntity<SupportTicketDTO> getTicket(@PathVariable Long ticketId,
+                                                      Authentication authentication) {
+        SupportTicketDTO ticket = supportTicketService.getTicketById(ticketId, authentication);
         return ResponseEntity.ok(ticket);
     }
 

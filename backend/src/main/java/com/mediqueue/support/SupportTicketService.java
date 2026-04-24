@@ -2,8 +2,10 @@ package com.mediqueue.support;
 
 import com.mediqueue.auth.User;
 import com.mediqueue.auth.UserRepository;
+import com.mediqueue.common.Role;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -67,9 +69,19 @@ public class SupportTicketService {
     /**
      * Get ticket by ID
      */
-    public SupportTicketDTO getTicketById(Long ticketId) {
+    public SupportTicketDTO getTicketById(Long ticketId, Authentication authentication) {
+        User currentUser = userRepository.findByEmail(authentication.getName())
+                .orElseThrow(() -> new EntityNotFoundException("User not found"));
+
         SupportTicket ticket = supportTicketRepository.findById(ticketId)
                 .orElseThrow(() -> new EntityNotFoundException("Ticket not found"));
+
+        boolean isAdmin = currentUser.getRole() == Role.ADMIN;
+        boolean isOwner = ticket.getUser() != null && ticket.getUser().getId().equals(currentUser.getId());
+        if (!isAdmin && !isOwner) {
+            throw new AccessDeniedException("You can only view your own support tickets");
+        }
+
         return new SupportTicketDTO(ticket);
     }
 

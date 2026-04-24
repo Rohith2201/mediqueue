@@ -48,6 +48,7 @@ export function SupportPage() {
   const auth = readAuth();
   const queryClient = useQueryClient();
   const isAdmin = auth?.role === 'ADMIN';
+  const ticketQueryKey = ['support-tickets', auth?.email ?? 'anonymous', auth?.role ?? 'unknown'];
 
   const [showForm, setShowForm] = useState(false);
   const [selectedTicket, setSelectedTicket] = useState<SupportTicket | null>(null);
@@ -58,7 +59,7 @@ export function SupportPage() {
 
   // Fetch tickets
   const tickets = useQuery({
-    queryKey: ['support-tickets'],
+    queryKey: ticketQueryKey,
     queryFn: async () => {
       const endpoint = isAdmin ? '/api/support/tickets' : '/api/support/tickets/my';
       return (await api.get<SupportTicket[]>(endpoint)).data;
@@ -70,7 +71,7 @@ export function SupportPage() {
     mutationFn: async (data: { subject: string; description: string; priority: string }) =>
       (await api.post<SupportTicket>('/api/support/tickets', data)).data,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['support-tickets'] });
+      queryClient.invalidateQueries({ queryKey: ticketQueryKey });
       setFormData({ subject: '', description: '', priority: 'MEDIUM' });
       setShowForm(false);
     },
@@ -84,7 +85,7 @@ export function SupportPage() {
         adminResponse: params.response,
       })).data,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['support-tickets'] });
+      queryClient.invalidateQueries({ queryKey: ticketQueryKey });
       setSelectedTicket(null);
       setAdminResponse('');
     },
